@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מנדלייב 2.0 – הקלף הדיגיטלי החסר</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .blink {
+            animation: blinker 1.5s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0.3; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wrong-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .digital-glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        img {
+            object-fit: cover;
+            background-color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="max-w-5xl mx-auto px-4 py-8 min-h-screen flex flex-col justify-center">
+        <!-- Screens will be injected here -->
+    </div>
+
+    <script>
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        const sounds = {
+            success: () => {
+                playTone(523.25, 'sine', 0.2); // C5
+                setTimeout(() => playTone(659.25, 'sine', 0.3), 150); // E5
+            },
+            fail: () => {
+                playTone(220, 'sawtooth', 0.5); // A3
+            },
+            click: () => playTone(880, 'sine', 0.05)
+        };
+
+        const state = {
+            currentStation: 0, 
+            answersCorrect: 0
+        };
+
+        const stations = [
+            {
+                id: 1,
+                title: 'שער הכניסה – "חזון מתוך החלום"',
+                text: 'מנדלייב נרדם ומגלה שהקלפים שלו מדברים בביטים. מהי היכולת העיקרית של בינה מלאכותית יוצרת (GenAI) שמאפשרת לה להמשיך את "הניבוי" של מנדלייב לגבי יסודות חסרים?',
+                image: 'https://imgur.com/D9Qv2Vk.png',
+                options: [
+                    "לבינה זמן חיפוש ברשת ומציאת תוצאות מהיר מאוד, ומאגר נתונים גדול מאוד.",
+                    "הבינה מזהה דפוסים בנתונים קיימים ויוצרת על בסיסם תוכן חדש.",
+                    "הבינה משתמשת במיקרוסקופ אלקטרוני כדי לראות אטומים.",
+                    "הבינה פשוט מכירה את הטבלה המחזורית על כל גרסאותיה."
+                ],
+                correct: 1,
+                transition: "המערכת אותחלה. הקלפים מתחילים לזהור. עברו לתחנה הבאה כדי להגדיר להם כיוון."
+            },
+            {
+                id: 2,
+                title: 'המעבדה של ד"ר פרומפט',
+                text: 'הקלפים מבולבלים, הם צריכים הנחיות מדוייקות כדי להסתדר בשורות. איזה מהפרומפטים הבאים יניב את התוצאה הטובה ביותר ליצירת מערך שיעור על משפחת ההלוגנים?',
+                image: 'https://imgur.com/qDtSupc.png',
+                options: [
+                    "כתוב לי משהו על הלוגנים.",
+                    "הלוגנים, כיתה י', כימיה, תרגילים.",
+                    "פעל כמורה ותיק לכימיה. בנה מערך שיעור אינטראקטיבי לכיתה י' על תכונות ההלוגנים, כולל ניסוי והדמיה. פלט בטבלה.",
+                    "מצא לי סרטון על פלואור, כלור, ברום ויוד ביוטיוב."
+                ],
+                correct: 2,
+                transition: "הקלפים הסתדרו בטורים! הפרומפט המדויק יצר סדר בבלגן."
+            },
+            {
+                id: 3,
+                title: 'ארכיון NotebookLM',
+                text: 'מנדלייב העלה את כל מאמריו לענן. הוא צריך לסכם את הקשר בין המסה האטומית לרדיוס האטומי. למה משמשת בעיקר מערכת NotebookLM של גוגל?',
+                image: 'https://imgur.com/WFq92aR.png',
+                options: [
+                    "לכתיבת יומן אישי שבו הבינה המלאכותית משמשת כפסיכולוגית אישית ומנתחת תובנות.",
+                    "החלפת המוח האנושי כך שלא נצטרך לקרוא אפילו הודעות ווטסאפ מהקבוצה של הגן.",
+                    "ייצור סרטוני טיקטוק ויראליים כדוגמת אלברט איינשטיין רוקד לצלילי מוזיקת פופ.",
+                    "ניתוח והבנה של מקורות מידע אישיים (מסמכים, לינקים) ליצירת סיכומים, תשובות והסכתים על בסיסם."
+                ],
+                correct: 3,
+                transition: "המידע מזוקק. מנדלייב מבין עכשיו את הקשרים העמוקים בין היסודות."
+            },
+            {
+                id: 4,
+                title: 'הסטודיו של קנבה (Canva)',
+                text: 'הטבלה צריכה להיות ויזואלית כדי שהתלמידים יבינו אותה. כיצד כלי הבינה בקנבה יכולים לשדרג פוסטר על "מתכות אלקליות"?',
+                image: 'https://imgur.com/S53dRn3.png',
+                options: [
+                    "יצירת תמונה ייחודית של מתכת נתרן מגיבה עם מים שלא קיימת במאגרי התמונות.",
+                    "הפיכת הפוסטר למיצג מפוסל תלת מימדי.",
+                    "בדיקת נהלי הבטיחות במעבדה פיזית.",
+                    "שליחת שאלון לכל תלמידי הכיתה וקבלת רעיונות מהם לשדרוג הפוסטר."
+                ],
+                correct: 0,
+                transition: "הצבעים חוזרים לטבלה! עכשיו הכל נראה ברור ומושך."
+            },
+            {
+                id: 5,
+                title: 'מלכודת האלכימאי (הזיות)',
+                text: 'מערכת ה-AI טוענת שמצאה יסוד חדש עם מספר אטומי 1.5. כיצד נקראת התופעה שבה הבינה המלאכותית ממציאה עובדות כימיות שגויות בביטחון עצמי גבוה?',
+                image: 'https://imgur.com/STXpWTQ.png',
+                options: [
+                    "סרנדיפיות",
+                    "אקראיות סטטיסטית",
+                    "הלוצינציה (הזיה)",
+                    "אפסטימולוגיה"
+                ],
+                correct: 2,
+                transition: "עצרתם את הטעות בזמן! מנדלייב מזכיר: הבינה היא עוזרת, אבל המורה הוא המומחה."
+            },
+            {
+                id: 6,
+                title: 'חדר הסימולציה – קוד המנעול',
+                text: 'כדי לנעול את הטבלה, צריך קוד HTML קטן שמציג את מבנה האטום. מה מאפשר למורה ללא ידע בתכנות ליצור סימולציה של חוק הגזים בעזרת Gemini?',
+                image: 'https://imgur.com/vQl81jd.png',
+                options: [
+                    "ג'ימיני כולל מאגר מובנה של סימולציות מדעיות מוכנות שניתן להתאים לנושא הנלמד.",
+                    "ג'ימיני יודע לכתוב קוד (HTML/JS) על בסיס תיאור מילולי פשוט.",
+                    "ג'ימיני מתרגם באופן אוטומטי מושגים מדעיים לתצוגה ויזואלית אינטראקטיבית ללא התערבות.",
+                    "ג'ימיני יודע לבחור בעצמו את המודל המדעי המתאים ולבנות סביבו סימולציה שלמה."
+                ],
+                correct: 1,
+                transition: "הקוד רץ! הסימולציה עובדת. המנעול הדיגיטלי עומד להיפתח."
+            },
+            {
+                id: 7,
+                title: 'מועצת האתיקה',
+                text: 'האם ה-AI יחליף את הכימאים? מנדלייב מוטרד. מהו השימוש האתי והנכון ביותר ב-AI עבור תלמיד המכין דו"ח מעבדה?',
+                image: 'https://imgur.com/Tp972Pr.png',
+                options: [
+                    "לתת ל-AI לכתוב את כל הדו\"ח ולהגיש אותו כמו שהוא.",
+                    "להשתמש ב-AI כדי להבין מושגים קשים ולבנות מבנה לדו\"ח, תוך כתיבת התוצאות האישיות בעצמו.",
+                    "לבקש מה-AI להמציא תוצאות של ניסוי שלא הצליח.",
+                    "מטרת מודל חמשת ה-S היא לכוון מודל שפתי על ידי מתן מסגרת הוראות."
+                ],
+                correct: 1,
+                transition: "היושרה המדעית נשמרה. אנחנו מוכנים לשלב האחרון."
+            },
+            {
+                id: 8,
+                title: 'ההתעוררות – "הזרז האוניברסלי"',
+                text: 'הטבלה שלמה. מנדלייב מתעורר ומבין שה-AI הוא הזרז להוראה שלו. מהי "השורה התחתונה" של שילוב AI בהוראת הכימיה?',
+                image: 'https://imgur.com/iFxVENT.png',
+                options: [
+                    "המורים יכולים לצאת לפנסיה מוקדמת.",
+                    "ה-AI הוא כלי עזר (Copilot) שמשחרר את המורה מעבודה טכנית לטובת פדגוגיה ויחס אישי.",
+                    "הכימיה תהפוך למקצוע תיאורטי בלבד ללא מעבדות.",
+                    "תלמידים יצטרכו ללמוד רק איך להשתמש במחשב."
+                ],
+                correct: 1,
+                transition: "מנדלייב התעורר! הטבלה המחזורית שלמה ומחכה לכם בכיתה. מזל טוב!"
+            }
+        ];
+
+        function renderIntro() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = `
+                <div class="glass-panel p-8 flex flex-col md:flex-row items-center gap-8 fade-in">
+                    <div class="w-full md:w-1/2 space-y-6">
+                        <h1 class="text-4xl font-bold text-blue-400">מנדלייב 2.0: הקלף הדיגיטלי החסר</h1>
+                        <p class="text-xl leading-relaxed">
+                            השנה היא 1869, אבל ביקום מקביל. דמיטרי מנדלייב יושב בחדר העבודה שלו בסנט פטרסבורג, מוקף בכרטיסיות של היסודות. 
+                            הוא עייף, הוא נרדם על השולחן, ובחלומו – הוא משתגר לשנת 2026.
+                        </p>
+                        <p class="text-xl leading-relaxed">
+                            הוא מגלה שהקלפים שלו הפכו לננו-שבבים דיגיטליים והטבלה המחזורית שלו הפכה למערכת בינה מלאכותית מורכבת. 
+                            כדי לסדר את הטבלה מחדש ולהתעורר מהחלום עם התגלית המפורסמת, הוא זקוק לעזרתכם – 
+                            <span class="text-yellow-400 font-bold">"מועצת הכימאיים הדיגיטליים"</span>.
+                        </p>
+                        <div id="intro-btn-container" class="h-16 flex items-center">
+                            <!-- Button will appear here -->
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <img src="https://imgur.com/D9Qv2Vk.png" 
+                             alt="Mendeleev's Lab" class="rounded-xl digital-glow border-2 border-blue-500/30 w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const btnContainer = document.getElementById('intro-btn-container');
+                btnContainer.innerHTML = `
+                    <button onclick="nextStation()" class="btn-primary text-white px-10 py-3 rounded-full text-xl font-bold blink">
+                        המשך
+                    </button>
+                `;
+            }, 5000);
+        }
+
+        function renderStation() {
+            const station = stations[state.currentStation - 1];
+            const container = document.getElementById('game-container');
+            
+            container.innerHTML = `
+                <div class="glass-panel p-6 md:p-10 fade-in">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="w-full md:w-3/5 space-y-6">
+                            <div class="flex items-center gap-4">
+                                <span class="bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-bold">תחנה ${station.id}</span>
+                                <h2 class="text-2xl font-bold text-blue-300">${station.title}</h2>
+                            </div>
+                            <p class="text-lg text-slate-200">${station.text}</p>
+                            
+                            <div class="grid grid-cols-1 gap-3" id="options-grid">
+                                ${station.options.map((opt, idx) => `
+                                    <button onclick="checkAnswer(${idx})" 
+                                            class="option-btn text-right p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:bg-slate-700 transition-all duration-200">
+                                        <span class="inline-block w-8 font-bold text-blue-400">${['א', 'ב', 'ג', 'ד'][idx]}.</span>
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="feedback" class="h-8 text-center font-bold text-xl"></div>
+                        </div>
+                        <div class="w-full md:w-2/5">
+                            <img src="${station.image}" 
+                                 onerror="this.src='https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&q=80&w=600'"
+                                 alt="Station Visual" class="rounded-xl border border-blue-500/20 shadow-2xl w-full h-[350px] object-cover">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(idx) {
+            const station = stations[state.currentStation - 1];
+            const feedbackDiv = document.getElementById('feedback');
+            const grid = document.getElementById('options-grid');
+            const btns = document.querySelectorAll('.option-btn');
+
+            if (idx === station.correct) {
+                sounds.success();
+                btns[idx].classList.add('bg-green-600', 'border-green-400');
+                feedbackDiv.innerHTML = `<span class="text-green-400">נכון מאוד!</span>`;
+                
+                setTimeout(() => {
+                    renderTransition(station.transition);
+                }, 1000);
+            } else {
+                sounds.fail();
+                grid.classList.add('wrong-shake');
+                btns[idx].classList.add('bg-red-900/50', 'border-red-500');
+                feedbackDiv.innerHTML = `<span class="text-red-500 blink">טעית!</span>`;
+                
+                setTimeout(() => {
+                    grid.classList.remove('wrong-shake');
+                    feedbackDiv.innerHTML = '';
+                    btns[idx].classList.remove('bg-red-900/50', 'border-red-500');
+                }, 2000);
+            }
+        }
+
+        function renderTransition(msg) {
+            const container = document.getElementById('game-container');
+            container.innerHTML = `
+                <div class="glass-panel p-12 text-center space-y-8 fade-in">
+                    <div class="text-6xl">✨</div>
+                    <h2 class="text-3xl font-bold text-blue-300">הצלחה!</h2>
+                    <p class="text-2xl">${msg}</p>
+                    <button onclick="nextStation()" class="btn-primary text-white px-12 py-4 rounded-full text-2xl font-bold">
+                        ${state.currentStation === stations.length ? 'לסיום המשחק' : 'עבור לתחנה הבאה'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderFinal() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = `
+                <div class="glass-panel p-12 text-center space-y-8 fade-in digital-glow">
+                    <div class="text-7xl">🏆</div>
+                    <h2 class="text-4xl font-bold text-yellow-400">ניצחון!</h2>
+                    <p class="text-2xl">
+                        מנדלייב התעורר והטבלה המחזורית שלמה ומחכה לכם בכיתה. <br>
+                        מזל טוב, עברתם את ההשתלמות!
+                    </p>
+                    <img src="https://imgur.com/iFxVENT.png" alt="Mendeleev Modern Classroom" class="mx-auto rounded-xl max-w-md border-4 border-yellow-500/50 shadow-2xl">
+                    <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 px-8 py-3 rounded-full font-bold transition-all mt-4">
+                        שחק שוב
+                    </button>
+                </div>
+            `;
+            playTone(523.25, 'sine', 0.2);
+            setTimeout(() => playTone(659.25, 'sine', 0.2), 200);
+            setTimeout(() => playTone(783.99, 'sine', 0.4), 400);
+        }
+
+        function nextStation() {
+            sounds.click();
+            state.currentStation++;
+            if (state.currentStation > stations.length) {
+                renderFinal();
+            } else {
+                renderStation();
+            }
+        }
+
+        window.onload = renderIntro;
+
+    </script>
+</body>
+</html>
