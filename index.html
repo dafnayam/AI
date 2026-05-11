@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מנדלייב 2.0 – הקלף הדיגיטלי החסר</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -70,6 +71,23 @@
             object-fit: cover;
             background-color: #1e293b;
         }
+
+        /* סגנון ליישור טקסט ארוך בתשובות */
+        .option-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .option-label {
+            flex-shrink: 0;
+            width: 1.5rem;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+        .option-text {
+            flex-grow: 1;
+            text-align: right;
+        }
     </style>
 </head>
 <body>
@@ -114,7 +132,8 @@
             {
                 id: 1,
                 title: 'שער הכניסה – "חזון מתוך החלום"',
-                text: 'מנדלייב נרדם ומגלה שהקלפים שלו מדברים בביטים. מהי היכולת העיקרית של בינה מלאכותית יוצרת (GenAI) שמאפשרת לה להמשיך את "הניבוי" של מנדלייב לגבי יסודות חסרים?',
+                intro: 'מנדלייב נרדם ומגלה שהקלפים שלו מדברים בביטים.',
+                question: 'מהי היכולת העיקרית של בינה מלאכותית יוצרת (GenAI) שמאפשרת לה להמשיך את "הניבוי" של מנדלייב לגבי יסודות חסרים?',
                 image: 'https://imgur.com/D9Qv2Vk.png',
                 options: [
                     "לבינה זמן חיפוש ברשת ומציאת תוצאות מהיר מאוד, ומאגר נתונים גדול מאוד.",
@@ -128,7 +147,8 @@
             {
                 id: 2,
                 title: 'המעבדה של ד"ר פרומפט',
-                text: 'הקלפים מבולבלים, הם צריכים הנחיות מדוייקות כדי להסתדר בשורות. איזה מהפרומפטים הבאים יניב את התוצאה הטובה ביותר ליצירת מערך שיעור על משפחת ההלוגנים?',
+                intro: 'הקלפים מבולבלים, הם צריכים הנחיות מדוייקות כדי להסתדר בשורות, במיוחד במשפחת ההלוגנים.',
+                question: 'איזה מהפרומפטים הבאים יניב את התוצאה הטובה ביותר ליצירת מערך שיעור על משפחת ההלוגנים?',
                 image: 'https://imgur.com/qDtSupc.png',
                 options: [
                     "כתוב לי משהו על הלוגנים.",
@@ -142,7 +162,8 @@
             {
                 id: 3,
                 title: 'ארכיון NotebookLM',
-                text: 'מנדלייב העלה את כל מאמריו לענן. הוא צריך לסכם את הקשר בין המסה האטומית לרדיוס האטומי. למה משמשת בעיקר מערכת NotebookLM של גוגל?',
+                intro: 'מנדלייב העלה את כל מאמריו לענן. הוא צריך לסכם את הקשר בין המסה האטומית לרדיוס האטומי.',
+                question: 'למה משמשת בעיקר מערכת NotebookLM של גוגל?',
                 image: 'https://imgur.com/WFq92aR.png',
                 options: [
                     "לכתיבת יומן אישי שבו הבינה המלאכותית משמשת כפסיכולוגית אישית ומנתחת תובנות.",
@@ -156,10 +177,11 @@
             {
                 id: 4,
                 title: 'הסטודיו של קנבה (Canva)',
-                text: 'הטבלה צריכה להיות ויזואלית כדי שהתלמידים יבינו אותה. כיצד כלי הבינה בקנבה יכולים לשדרג פוסטר על "מתכות אלקליות"?',
+                intro: 'הטבלה צריכה להיות ויזואלית כדי שהתלמידים יבינו אותה.',
+                question: 'כיצד כלי הבינה בקנבה יכולים לשדרג פוסטר על "הטבלה המחזורית"?',
                 image: 'https://imgur.com/S53dRn3.png',
                 options: [
-                    "יצירת תמונה ייחודית של מתכת נתרן מגיבה עם מים שלא קיימת במאגרי התמונות.",
+                    "יצירת תמונה ייחודית של כל יסוד שאינה קיימת במאגרי התמונות",
                     "הפיכת הפוסטר למיצג מפוסל תלת מימדי.",
                     "בדיקת נהלי הבטיחות במעבדה פיזית.",
                     "שליחת שאלון לכל תלמידי הכיתה וקבלת רעיונות מהם לשדרוג הפוסטר."
@@ -170,12 +192,13 @@
             {
                 id: 5,
                 title: 'מלכודת האלכימאי (הזיות)',
-                text: 'מערכת ה-AI טוענת שמצאה יסוד חדש עם מספר אטומי 1.5. כיצד נקראת התופעה שבה הבינה המלאכותית ממציאה עובדות כימיות שגויות בביטחון עצמי גבוה?',
+                intro: 'מערכת ה-AI טוענת שמצאה יסוד חדש עם מספר אטומי 1.5.',
+                question: 'כיצד נקראת התופעה שבה הבינה המלאכותית ממציאה עובדות כימיות שגויות בביטחון עצמי גבוה?',
                 image: 'https://imgur.com/STXpWTQ.png',
                 options: [
                     "סרנדיפיות",
                     "אקראיות סטטיסטית",
-                    "הלוצינציה (הזיה)",
+                    "הלוצינציה",
                     "אפסטימולוגיה"
                 ],
                 correct: 2,
@@ -184,7 +207,8 @@
             {
                 id: 6,
                 title: 'חדר הסימולציה – קוד המנעול',
-                text: 'כדי לנעול את הטבלה, צריך קוד HTML קטן שמציג את מבנה האטום. מה מאפשר למורה ללא ידע בתכנות ליצור סימולציה של חוק הגזים בעזרת Gemini?',
+                intro: 'כדי לנעול את הטבלה, צריך קוד HTML קטן שמציג את מבנה האטום.',
+                question: 'מה מאפשר למורה ללא ידע בתכנות ליצור סימולציה של מבנה האטום בעזרת Gemini?',
                 image: 'https://imgur.com/vQl81jd.png',
                 options: [
                     "ג'ימיני כולל מאגר מובנה של סימולציות מדעיות מוכנות שניתן להתאים לנושא הנלמד.",
@@ -198,13 +222,14 @@
             {
                 id: 7,
                 title: 'מועצת האתיקה',
-                text: 'האם ה-AI יחליף את הכימאים? מנדלייב מוטרד. מהו השימוש האתי והנכון ביותר ב-AI עבור תלמיד המכין דו"ח מעבדה?',
+                intro: 'האם ה-AI יחליף את הכימאים? מנדלייב מוטרד.',
+                question: 'מהו השימוש האתי והנכון ביותר ב-AI עבור תלמיד המכין דו"ח מעבדה?',
                 image: 'https://imgur.com/Tp972Pr.png',
                 options: [
                     "לתת ל-AI לכתוב את כל הדו\"ח ולהגיש אותו כמו שהוא.",
                     "להשתמש ב-AI כדי להבין מושגים קשים ולבנות מבנה לדו\"ח, תוך כתיבת התוצאות האישיות בעצמו.",
                     "לבקש מה-AI להמציא תוצאות של ניסוי שלא הצליח.",
-                    "מטרת מודל חמשת ה-S היא לכוון מודל שפתי על ידי מתן מסגרת הוראות."
+                    "לבקש מהבינה לאסוף מספר דוחות מהרשת ולהכין מהם דוח חדש עבורו."
                 ],
                 correct: 1,
                 transition: "היושרה המדעית נשמרה. אנחנו מוכנים לשלב האחרון."
@@ -212,15 +237,16 @@
             {
                 id: 8,
                 title: 'ההתעוררות – "הזרז האוניברסלי"',
-                text: 'הטבלה שלמה. מנדלייב מתעורר ומבין שה-AI הוא הזרז להוראה שלו. מהי "השורה התחתונה" של שילוב AI בהוראת הכימיה?',
+                intro: 'הטבלה שלמה. מנדלייב מתעורר ומבין שה-AI הוא הזרז להוראה שלו.',
+                question: 'מהי "השורה התחתונה" של שילוב AI בהוראת הכימיה?',
                 image: 'https://imgur.com/iFxVENT.png',
                 options: [
                     "המורים יכולים לצאת לפנסיה מוקדמת.",
-                    "ה-AI הוא כלי עזר (Copilot) שמשחרר את המורה מעבודה טכנית לטובת פדגוגיה ויחס אישי.",
+                    "תלמידים יצטרכו ללמוד רק איך להשתמש במחשב.",
                     "הכימיה תהפוך למקצוע תיאורטי בלבד ללא מעבדות.",
-                    "תלמידים יצטרכו ללמוד רק איך להשתמש במחשב."
+                    "ה-AI הוא כלי עזר שמשחרר את המורה מעבודה טכנית לטובת פדגוגיה ויחס אישי."
                 ],
-                correct: 1,
+                correct: 3,
                 transition: "מנדלייב התעורר! הטבלה המחזורית שלמה ומחכה לכם בכיתה. מזל טוב!"
             }
         ];
@@ -273,14 +299,20 @@
                                 <span class="bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-bold">תחנה ${station.id}</span>
                                 <h2 class="text-2xl font-bold text-blue-300">${station.title}</h2>
                             </div>
-                            <p class="text-lg text-slate-200">${station.text}</p>
+                            
+                            <div class="space-y-4">
+                                <p class="text-lg text-slate-300 italic opacity-90 border-r-4 border-blue-500/50 pr-4">${station.intro}</p>
+                                <p class="text-xl font-bold text-white pr-4">${station.question}</p>
+                            </div>
                             
                             <div class="grid grid-cols-1 gap-3" id="options-grid">
                                 ${station.options.map((opt, idx) => `
                                     <button onclick="checkAnswer(${idx})" 
                                             class="option-btn text-right p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:bg-slate-700 transition-all duration-200">
-                                        <span class="inline-block w-8 font-bold text-blue-400">${['א', 'ב', 'ג', 'ד'][idx]}.</span>
-                                        ${opt}
+                                        <div class="option-content">
+                                            <span class="option-label">${['א', 'ב', 'ג', 'ד'][idx]}.</span>
+                                            <span class="option-text">${opt}</span>
+                                        </div>
                                     </button>
                                 `).join('')}
                             </div>
@@ -289,7 +321,7 @@
                         <div class="w-full md:w-2/5">
                             <img src="${station.image}" 
                                  onerror="this.src='https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&q=80&w=600'"
-                                 alt="Station Visual" class="rounded-xl border border-blue-500/20 shadow-2xl w-full h-[350px] object-cover">
+                                 alt="Station Visual" class="rounded-xl border border-blue-500/20 shadow-2xl w-full h-[400px] object-cover">
                         </div>
                     </div>
                 </div>
@@ -338,6 +370,41 @@
             `;
         }
 
+        function triggerTriumphEffects() {
+            const duration = 2 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                // Confetti burst
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#3b82f6', '#2563eb', '#fbbf24']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#3b82f6', '#2563eb', '#fbbf24']
+                });
+
+                // Firework simulation burst
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Big bursts
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
         function renderFinal() {
             const container = document.getElementById('game-container');
             container.innerHTML = `
@@ -354,6 +421,8 @@
                     </button>
                 </div>
             `;
+            
+            triggerTriumphEffects();
             playTone(523.25, 'sine', 0.2);
             setTimeout(() => playTone(659.25, 'sine', 0.2), 200);
             setTimeout(() => playTone(783.99, 'sine', 0.4), 400);
